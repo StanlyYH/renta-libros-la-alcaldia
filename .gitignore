@@ -1,0 +1,26 @@
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+*.local
+# Editores y sistema
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.swp
+# Dependencias y compilados si se incorporan después
+node_modules/
+bin/
+obj/
+# Bases locales y copias de seguridad
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.dump
+# Exportaciones SQL sin revisión
+backups/
+# Temporal
+tmp/
+*.log

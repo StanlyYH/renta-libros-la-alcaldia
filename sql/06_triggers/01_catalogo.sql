@@ -1,0 +1,4 @@
+-- PENDIENTE: 06_triggers del bloque catalogo.
+-- Responsable: darlan. Este archivo es un marcador y no implementa objetos.
+-- Consultar docs/acuerdos.md y docs/orden_ejecucion.md antes de completarlo.
+-- El archivo final incluirá USE, SET NAMES y SET time_zone acordados.
