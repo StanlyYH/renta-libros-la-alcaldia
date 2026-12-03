@@ -57,32 +57,57 @@ Este es el contrato de nombres y tipos. Las relaciones opcionales y sus NULL, ca
 
 | Tabla hija y columna | Tabla padre y columna | Responsable de escribir la FK |
 |---|---|---|
-| rentas.cliente_id | clientes.cliente_id | Stanly |
 | rentas.usuario_id | usuarios.usuario_id | Stanly |
-| rentas.membresia_id, si se aprueba esa relación | membresias.membresia_id | Stanly |
+| rentas.membresia_id (NOT NULL) | membresias.membresia_id | Stanly |
 | detalle_renta.copia_id | copias_libro.copia_id | Stanly |
 | pagos.metodo_pago_id | metodos_pago.metodo_pago_id | Stanly |
 | envios.direccion_id | direcciones.direccion_id | Stanly |
 | reservas.cliente_id | clientes.cliente_id | Stanly |
 | reservas.libro_id, reservando un título | libros.libro_id | Stanly |
+| tarifas.tipo_membresia_id (NOT NULL) | tipos_membresia.tipo_membresia_id | Stanly |
 | comentarios.libro_id | libros.libro_id | Derik |
 
 Todas esas columnas son INT UNSIGNED y referencias a PK simples. La obligatoriedad de comentarios por cliente o renta, incidencias ligadas a rentas, quién registra pagos y si una zona de cobertura se define por municipio deben cerrarse en diseño. Si se aprueban, añadirlas a esta tabla con nombre, tipo y nulabilidad exactos. Las relaciones internas también se documentan; esta tabla no pretende listar todo el DER.
 
 Distinguir título de copia: libros es el título/ISBN de una edición; copias_libro identifica cada ejemplar físico con un código único. Una renta puede contener varias copias y una copia reaparece en rentas históricas. No poner UNIQUE(copia_id) permanente en detalle_renta: impediría volver a rentarla.
 
-Guardar en detalle_renta la tarifa realmente aplicada. Acordar con Darlan qué representa historial_precios y con Stanly qué representa tarifas, para no crear dos fuentes contradictorias. No recalcular rentas anteriores con precios actuales.
+### Membresías y precios de renta
+
+Cada renta requiere una membresía vigente al momento de registrarla y
+guarda su `membresia_id`. A partir de esa membresía se obtienen el
+cliente titular (`membresias.cliente_id`) y el tipo de plan
+(`membresias.tipo_membresia_id`). La compra de libros está disponible
+para cualquier cliente, incluso si carece de una membresía vigente.
+
+El catálogo `tipos_membresia` contiene estos tres planes.
+
+| Código | Nombre | Cuota mensual (HNL) | Libros al mes y beneficios | Envío a domicilio incluido |
+|---|---|---:|---|---|
+| `book_basica` | BookBásica | 300.00 | 2 libros físicos | Ninguno |
+| `book_plus` | BookPlus | 600.00 | 5 libros físicos y acceso a la biblioteca digital | Solo ida |
+| `book_premium` | BookPremium | 1000.00 | 10 libros físicos, lector digital y 10 libros digitales | Ida y vuelta |
+
+- Darlan documenta en `historial_precios` el precio base de renta de
+  cada libro y su vigencia. Cada cambio de precio conserva la versión
+  anterior y registra la nueva.
+- Stanly documenta en `tarifas` la cuota mensual de suscripción por
+  tipo de membresía y fecha de inicio de vigencia. Se cobra por
+  separado de la renta de libros.
+- Cada ejemplar se cobra al precio de renta vigente de su libro,
+  igual para los tres planes. `detalle_renta.precio_aplicado` conserva
+  el importe cobrado aunque el precio cambie después.
 
 ### Decisiones que se cierran antes de escribir las tablas
 
 - ¿El ingeniero aprueba 36 tablas o exige las 48? ¿Qué consultas, vistas o triggers pide exactamente? El PDF del grupo no reemplaza una rúbrica.
-- ¿Una renta requiere membresía o admite clientes sin ella? ¿La cuota mensual cuenta títulos o copias? ¿El período es mes calendario o vigencia de membresía? ¿Se permiten membresías superpuestas?
+- ¿El cupo mensual cuenta títulos o copias? ¿El período es mes
+  calendario o vigencia de la membresía? ¿Se permiten membresías
+  superpuestas?
 - ¿Una cuenta de usuario representa personal de la librería? No asumir que usuario y cliente son la misma entidad ni enlazarlos obligatoriamente.
 - Cardinalidad y fechas de devoluciones: permitir devolver distintas copias de una renta en momentos diferentes.
 - Definición de reservas: título o copia, vencimiento y momento en que bloquean disponibilidad.
 - Cálculo de mora, daños, multas y anulación; pago parcial y cómo se determina el saldo. No inventar montos obligatorios.
 - Envío de ida y devolución: cómo representar ambos y verificar que la dirección pertenece al cliente de la renta. Zona de cobertura por municipio o por área y su relación con direcciones.
-- Qué datos de precios y beneficios se conservan al cambiar un plan o una tarifa.
 - Vocabularios de estado, transiciones, código estable y valores de datos iniciales. Compartir el mapa de IDs de prueba; no adivinar IDs de otros bloques.
 
 ### Orden de archivos y ejecución

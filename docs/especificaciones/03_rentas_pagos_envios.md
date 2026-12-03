@@ -12,11 +12,18 @@ Registra los datos generales de una operación de renta.
 | Columna | Tipo | Regla propuesta |
 |---|---|---|
 | renta_id | INT UNSIGNED | PK, AUTO_INCREMENT |
-| cliente_id | INT UNSIGNED | FK a clientes.cliente_id |
+| membresia_id | INT UNSIGNED | NOT NULL, FK a membresias.membresia_id. Identifica la membresía utilizada |
 | usuario_id | INT UNSIGNED | FK a usuarios.usuario_id |
 | fecha_renta | DATETIME | Fecha y hora de la operación en UTC |
 | activo | TINYINT(1) | DEFAULT 1. Permite desactivar el registro conservando el historial |
 | fecha_limite_devolucion | DATE | NOT NULL. Último día para devolver las copias, según la fecha local de Honduras |
+
+Cada renta requiere una membresía vigente al momento de registrarse.
+La FK `rentas.membresia_id` referencia `membresias.membresia_id`.
+De esa membresía se obtienen `cliente_id` y `tipo_membresia_id`.
+El plan identifica el cupo de renta y los tramos de envío incluidos.
+Una membresía puede quedar vinculada a varias rentas a lo largo de
+su vigencia.
 
 ### detalle_renta
 
@@ -27,11 +34,15 @@ Registra cada ejemplar físico incluido en una renta.
 | detalle_renta_id | INT UNSIGNED | PK, AUTO_INCREMENT |
 | renta_id | INT UNSIGNED | FK a rentas.renta_id |
 | copia_id | INT UNSIGNED | FK a copias_libro.copia_id |
-| precio_aplicado | DECIMAL(10,2) | Importe en HNL aplicado a esa copia, mayor o igual a cero |
+| precio_aplicado | DECIMAL(10,2) | Importe cobrado en HNL por esa copia, mayor o igual a cero. Se conserva ante cambios posteriores de precio |
 
 Una renta confirmada tiene uno o más detalles. Cada detalle pertenece
 a una sola renta y corresponde a un ejemplar físico. El mismo ejemplar
 puede aparecer en distintas rentas a lo largo del tiempo.
+
+El importe por ejemplar es el precio de renta de su libro vigente
+en la fecha local de la operación, consultado en `historial_precios`.
+El mismo precio de renta aplica a los tres planes.
 
 ### devoluciones
 
@@ -85,7 +96,8 @@ Cada multa debe tener exactamente uno de sus dos vínculos informado.
 ### pagos
 
 Registra cada abono recibido para una renta. Una renta puede tener
-cero o varios pagos y cada pago pertenece a una sola renta.
+cero o varios pagos y cada pago pertenece a una sola renta. La cuota
+mensual de suscripción se cobra por separado.
 
 | Columna | Tipo | Regla propuesta |
 |---|---|---|
@@ -111,23 +123,24 @@ se considera cero.
 
 ### tarifas
 
-Registra el precio de renta por libro, tipo de membresía y fecha
-de inicio. El importe que finalmente se cobra por cada ejemplar
-se guarda en detalle_renta.precio_aplicado.
+Registra la cuota mensual de suscripción por tipo de membresía y
+fecha de inicio de vigencia. Los tres planes son `book_basica`,
+`book_plus` y `book_premium`.
 
 | Columna | Tipo | Regla propuesta |
 |---|---|---|
 | tarifa_id | INT UNSIGNED | PK, AUTO_INCREMENT |
-| libro_id | INT UNSIGNED | NOT NULL, FK a libros.libro_id |
 | tipo_membresia_id | INT UNSIGNED | NOT NULL, FK a tipos_membresia.tipo_membresia_id |
-| importe | DECIMAL(10,2) | NOT NULL, mayor o igual a cero, en HNL |
+| importe | DECIMAL(10,2) | NOT NULL, cuota mensual en HNL, mayor o igual a cero |
 | vigente_desde | DATE | NOT NULL. Fecha local de inicio en Honduras |
 | activo | TINYINT(1) | NOT NULL, DEFAULT 1. Valores permitidos: 0 y 1 |
 
-UNIQUE (libro_id, tipo_membresia_id, vigente_desde).
+`UNIQUE (tipo_membresia_id, vigente_desde)`.
 
-Para cada combinación de libro y plan se usa la tarifa activa más
-reciente que ya esté vigente en la fecha de la renta.
+Para consultar la cuota vigente de un plan en una fecha local de
+Honduras, se selecciona su tarifa activa con la fecha de inicio más
+reciente que sea igual o anterior a esa fecha. Cada cambio de cuota
+se registra con una nueva vigencia.
 
 ### reservas
 
@@ -188,34 +201,34 @@ puede tener cero o varios envíos.
 | activo | TINYINT(1) | NOT NULL, DEFAULT 1. Valores permitidos: 0 y 1 |
 
 Al registrar un envío, se debe verificar que la dirección pertenece
-al cliente de la renta y que su municipio coincide con el de la
-zona de cobertura activa. La empresa se obtiene de la zona de cobertura.
+al titular de la membresía vinculada a la renta y que el municipio
+de la dirección coincide con el de la zona de cobertura activa. La
+empresa se obtiene de la zona de cobertura.
 
 #### Reglas de cobro y dirección
 
-- La base del cargo de envío es el subtotal de los libros de la renta:
-  la suma de detalle_renta.precio_aplicado.
-- El cargo normal es del 25 %. Puede bajar al 5 % si el cliente tiene
-  una membresía vigente que le da ese beneficio.
+- Los tramos se determinan con el plan de la membresía vinculada a
+  la renta, según el [acuerdo del equipo](../acuerdos.md#membresías-y-precios-de-renta).
+  BookPlus incluye la entrega y BookPremium incluye la entrega y la
+  recolección. Cada tramo incluido se registra con cargo cero.
+- Para tramos adicionales, queda por confirmar si se ofrecerán con
+  cargo y si se aplica el 25 % propuesto sobre el subtotal de los
+  libros de la renta.
 - El monto calculado se guarda en envios.cargo_aplicado, redondeado
   a dos decimales, para conservar lo que se cobró en esa operación.
-- El cliente puede reutilizar una dirección guardada. El envío registra
-  su direccion_id y valida que pertenezca al cliente de la renta.
+- El cliente puede reutilizar una dirección guardada. El envío
+  registra su `direccion_id`.
 
 ### Pendientes de acordar
 
-- **Membresías:** decidir si se permite rentar sin membresía. Si se
-  permite, definir la tarifa general, porque el diseño actual de tarifas
-  exige un tipo de membresía. Confirmar si rentas guardará membresia_id
-  y qué planes dan el beneficio de envío al 5 %.
+- **Membresías:** acordar cómo se contabiliza el cupo del plan por
+  período.
 - **Plazos y devoluciones:** validar un plazo común por renta y definir
   qué estados se guardarán para las devoluciones parciales y completas.
-- **Precios:** acordar con Darlan qué guardará historial_precios.
-  tarifas registra el precio de renta por libro y tipo de membresía.
 - **Reservas y multas:** definir cuándo vence una reserva, cómo se
   prioriza y cómo se cobran atrasos, daños o ejemplares no devueltos.
-- **Envíos:** confirmar el subtotal de libros como base del porcentaje
-  y decidir si se cobra una vez por renta o por cada traslado.
+- **Envíos adicionales:** decidir si se cobran, cómo se calcula el
+  importe y si corresponde por renta o por traslado.
 - **Direcciones:** confirmar con Derick que cada dirección identifica
   su municipio y cómo se conservará la dirección original de un envío
   si el cliente la modifica.
