@@ -16,7 +16,8 @@ Ejecutar cada archivo con el cliente SQL acordado; el futuro instalador basado e
 10. sql/03_datos/03_rentas_pagos_envios.sql
 11. sql/05_vistas/01_catalogo.sql, luego 02_clientes_membresias.sql y 03_rentas_pagos_envios.sql.
 12. sql/06_triggers/01_catalogo.sql, luego 02_clientes_membresias.sql y 03_rentas_pagos_envios.sql.
-13. Consultas de sql/04_consultas/ y pruebas de sql/07_pruebas/, según los casos documentados.
+13. sql/09_procedimientos/02_clientes_membresias.sql (requiere el trigger de auditoría del bloque 02).
+14. Consultas de sql/04_consultas/ y pruebas de sql/07_pruebas/, según los casos documentados.
 
 Las vistas deberán consultar tablas base o declarar explícitamente dependencia de otra vista. No asumir el orden del nombre si se añade una dependencia nueva.
 
