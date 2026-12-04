@@ -104,3 +104,19 @@ tres filas. La captura del 3 de diciembre muestra libros/multas/envíos/pagos
 corresponden a saldos 270, 0 y -50; los valores de la última columna quedan
 fuera del área legible de la captura. Falta probar con operaciones persistidas
 y los datos integrados del catálogo.
+
+## Elegibilidad de membresía para una nueva renta
+
+La consulta de sql/04_consultas/03_rentas_pagos_envios.sql comprueba
+cliente y usuario activos, y el intervalo de vigencia [fecha_inicio,
+fecha_fin) según el calendario de Honduras. Para dos membresías vigentes
+del mismo cliente devuelve MEMBRESIAS_SUPERPUESTAS y evita elegir una
+arbitrariamente. Los casos de los datos de Derick esperan dos APTO,
+tres SIN_MEMBRESIA_VIGENTE; el último usa la fecha actual de Honduras.
+Las comprobaciones de límites y solapamiento pasaron en SQLite en
+memoria. La captura de DBeaver del 3 de diciembre muestra dos casos
+APTO_PARA_RENTAR y tres SIN_MEMBRESIA_VIGENTE, incluyendo el día exacto
+de fin y la fecha actual de Honduras. El caso de solapamiento permanece
+comprobado solo en SQLite en memoria. Es un diagnóstico
+de elegibilidad: la comprobación atómica con el registro de la renta
+sigue pendiente de implementar.

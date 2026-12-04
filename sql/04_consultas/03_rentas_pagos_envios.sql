@@ -68,3 +68,51 @@ FROM rentas AS r
 JOIN membresias AS mb ON mb.membresia_id = r.membresia_id
 LEFT JOIN totales AS t ON t.renta_id = r.renta_id
 ORDER BY r.renta_id;
+
+-- Comprobacion de elegibilidad con los datos ficticios del bloque 02.
+-- fecha_fin es exclusiva; la fecha local de Honduras es UTC menos seis horas.
+-- Si hay dos membresias vigentes a la vez, el caso queda bloqueado.
+WITH casos AS (
+    SELECT 1 AS caso_id, 1 AS cliente_id, 1 AS usuario_id,
+           DATE('2026-01-15') AS fecha_local
+    UNION ALL SELECT 2, 2, 1, DATE('2025-12-15')
+    UNION ALL SELECT 3, 1, 1, DATE('2026-02-01')
+    UNION ALL SELECT 4, 3, 1, DATE('2026-01-15')
+    UNION ALL SELECT 5, 1, 1, DATE(UTC_TIMESTAMP() - INTERVAL 6 HOUR)
+), evaluacion AS (
+    SELECT
+        ca.caso_id,
+        ca.cliente_id,
+        ca.fecha_local,
+        MAX(c.activo) AS cliente_activo,
+        MAX(u.activo) AS usuario_activo,
+        COUNT(m.membresia_id) AS membresias_vigentes,
+        CASE WHEN COUNT(m.membresia_id) = 1
+             THEN MAX(m.membresia_id) END AS membresia_id,
+        CASE WHEN COUNT(m.membresia_id) = 1
+             THEN MAX(tm.codigo) END AS plan
+    FROM casos AS ca
+    LEFT JOIN clientes AS c ON c.cliente_id = ca.cliente_id
+    LEFT JOIN usuarios AS u ON u.usuario_id = ca.usuario_id
+    LEFT JOIN membresias AS m
+        ON m.cliente_id = c.cliente_id
+       AND m.fecha_inicio <= ca.fecha_local
+       AND ca.fecha_local < m.fecha_fin
+    LEFT JOIN tipos_membresia AS tm
+        ON tm.tipo_membresia_id = m.tipo_membresia_id
+    GROUP BY ca.caso_id, ca.cliente_id, ca.fecha_local
+)
+SELECT
+    caso_id, cliente_id, fecha_local, membresias_vigentes,
+    membresia_id, plan,
+    CASE
+        WHEN cliente_activo IS NULL THEN 'CLIENTE_NO_EXISTE'
+        WHEN cliente_activo = 0 THEN 'CLIENTE_INACTIVO'
+        WHEN usuario_activo IS NULL THEN 'USUARIO_NO_EXISTE'
+        WHEN usuario_activo = 0 THEN 'USUARIO_INACTIVO'
+        WHEN membresias_vigentes = 0 THEN 'SIN_MEMBRESIA_VIGENTE'
+        WHEN membresias_vigentes > 1 THEN 'MEMBRESIAS_SUPERPUESTAS'
+        ELSE 'APTO_PARA_RENTAR'
+    END AS resultado
+FROM evaluacion
+ORDER BY caso_id;

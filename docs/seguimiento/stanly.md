@@ -41,4 +41,6 @@ La agregación se comprobó en SQLite en memoria y ambos scripts se ejecutaron
 en MariaDB. La consulta real devolvió cero filas; la prueba aislada mostró
 tres filas con los componentes esperados. Falta probar con datos de operaciones
 integrados. Se volvió a revisar sql/03_datos/01_catalogo.sql en la rama darlan:
-el archivo continúa como marcador PENDIENTE.
+el archivo continúa como marcador PENDIENTE. La consulta de elegibilidad
+se ejecutó en MariaDB con dos membresías aptas en sus fechas históricas
+y tres casos sin membresía vigente, incluido el día de fin exclusivo.
