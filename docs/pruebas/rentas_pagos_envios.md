@@ -45,7 +45,7 @@ operaciones del bloque. Cada error esperado se prueba por separado.
 | Registrar un envío a la dirección de otro titular | La operación de envío rechaza el registro | Pendiente de procedimiento |
 | Cambiar el precio del libro | Las rentas anteriores conservan precio_aplicado | Pendiente de datos y operación |
 | Devolver parte de una renta | Las copias devueltas y las pendientes se identifican por detalle | Pendiente de datos y operación |
-| Calcular el saldo con varios detalles, multas, envíos y pagos | Cada componente se suma por separado para la misma renta | Pendiente de consulta |
+| Calcular el saldo con varios detalles, multas, envíos y pagos | Cada componente se suma por separado para la misma renta | Ejecutadas en MariaDB: consulta real sin filas y prueba aislada con tres filas; componentes comprobados |
 
 ## Primera carga de datos
 
@@ -83,3 +83,24 @@ fecha de inicio para un plan.
 | Caso | Resultado esperado | Resultado real | Estado |
 |---|---|---|---|
 | Consultar cuotas con la primera carga | BookBásica 300.00, BookPlus 600.00 y BookPremium 1000.00 | La captura de DBeaver del 3 de diciembre muestra los tres importes, cupos 2/5/10 y envío 0/0, 1/0, 1/1 | Comprobado |
+
+## Consulta de saldos
+
+La consulta de sql/04_consultas/03_rentas_pagos_envios.sql suma los
+movimientos de libros, ambos orígenes de multas, envíos y pagos antes de
+unirlos con rentas. Conserva pagos de igual importe, omite multas y pagos
+inactivos y envíos inactivos o cancelados. Obtiene cliente_id desde la
+membresía y muestra el estado de la renta, incluso si está inactiva.
+La cuota mensual queda fuera del saldo de renta. Un saldo negativo se
+muestra sin resolver la política pendiente sobre pagos en exceso.
+
+sql/07_pruebas/03_saldos_aislados.sql contiene datos ficticios en CTE,
+sin escribir tablas. Espera saldos 270, 0 y -50. La misma consulta pasó
+la comprobación de agregación en SQLite en memoria, incluyendo una base
+sin rentas. Posteriormente el usuario ejecutó ambos scripts en la VM
+MariaDB 11.4.14. La consulta real devolvió cero filas y la prueba aislada,
+tres filas. La captura del 3 de diciembre muestra libros/multas/envíos/pagos
+200/100/50/80, 0/0/0/0 y 100/0/0/150, respectivamente. Estos componentes
+corresponden a saldos 270, 0 y -50; los valores de la última columna quedan
+fuera del área legible de la captura. Falta probar con operaciones persistidas
+y los datos integrados del catálogo.

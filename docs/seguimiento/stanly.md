@@ -34,3 +34,11 @@ y los datos de operaciones siguen en preparación.
 Decisiones pendientes. Cómputo del cupo de membresía, tratamiento de
 solapamientos, plazos, multas, envíos adicionales, conservación de direcciones
 y pagos superiores al saldo.
+
+Se preparó la consulta de saldos con una prueba aislada de movimientos
+múltiples, importes repetidos, cargos excluidos y rentas sin movimientos.
+La agregación se comprobó en SQLite en memoria y ambos scripts se ejecutaron
+en MariaDB. La consulta real devolvió cero filas; la prueba aislada mostró
+tres filas con los componentes esperados. Falta probar con datos de operaciones
+integrados. Se volvió a revisar sql/03_datos/01_catalogo.sql en la rama darlan:
+el archivo continúa como marcador PENDIENTE.
