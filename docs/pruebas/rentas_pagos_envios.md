@@ -152,11 +152,23 @@ membresía y cada copia para registrar cabecera, detalles y cambio a RENTADA
 en la misma transacción. El manejador de errores deshace los cambios.
 La captura de DBeaver del 3 de diciembre de 2026 muestra una fila de
 information_schema.ROUTINES para sp_rentas_registrar; MariaDB 11.4.14
-aceptó su definición. La prueba de una renta válida requiere los datos
-de Catálogo. La automatización de devoluciones debe coordinarse con Darlan.
+aceptó su definición. La automatización de devoluciones debe
+coordinarse con Darlan.
 El 3 de diciembre se ejecutaron por separado las dos llamadas de
 sql/07_pruebas/03_procedimiento_negativos.sql. La lista vacía devolvió
 SQLSTATE 45000 (lista de copias vacía o repetida); la membresía vencida
 devolvió SQLSTATE 45000 (membresía no vigente o cuenta inactiva).
-El conteo posterior fue 0 rentas y 0 detalles. Queda pendiente probar
-una renta válida con datos de Catálogo y su devolución.
+El conteo posterior fue 0 rentas y 0 detalles.
+
+El 3 de diciembre se ejecutó sql/07_pruebas/03_procedimiento_positivo.sql
+con datos de prueba identificados. El procedimiento creó la renta 1
+para la membresía 3 del cliente 4: dos detalles de L 75.00, subtotal
+L 150.00 y dos copias en estado RENTADA. El resultado procede de una
+consulta de unión de las tablas reales.
+
+La prueba sql/07_pruebas/03_cupo_mensual_bloqueo.sql devolvió
+SQLSTATE 45000 (Cupo mensual insuficiente) al intentar una nueva renta
+con la misma membresía BookBásica. La consulta posterior mostró 1 renta
+y 2 detalles: el intento rechazado no creó registros adicionales.
+Falta probar la devolución y el cambio de inventario al regresar los
+ejemplares; se coordinará con el bloque de Catálogo.

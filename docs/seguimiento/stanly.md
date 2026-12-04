@@ -57,5 +57,8 @@ validar membresía, cupo, estado y precio, y registrar la renta en una
 transacción. La captura del 3 de diciembre confirma su instalación en MariaDB.
 El 3 de diciembre se confirmaron los rechazos de lista vacía y
 membresía vencida (SQLSTATE 45000); el conteo final fue 0 rentas y
-0 detalles. Falta una prueba positiva con datos de catálogo y coordinar
+0 detalles. El 3 de diciembre se registró correctamente una renta
+con dos copias del libro de prueba: subtotal L 150.00, ambas RENTADA.
+El rechazo por cupo mensual agotado devolvió SQLSTATE 45000; la
+consulta posterior conservó 1 renta y 2 detalles. Queda por coordinar
 la devolución y sus triggers de inventario.
