@@ -170,5 +170,9 @@ La prueba sql/07_pruebas/03_cupo_mensual_bloqueo.sql devolvió
 SQLSTATE 45000 (Cupo mensual insuficiente) al intentar una nueva renta
 con la misma membresía BookBásica. La consulta posterior mostró 1 renta
 y 2 detalles: el intento rechazado no creó registros adicionales.
-Falta probar la devolución y el cambio de inventario al regresar los
-ejemplares; se coordinará con el bloque de Catálogo.
+El 4 de diciembre se instaló sp_devoluciones_registrar y se ejecutó
+sql/07_pruebas/03_devolucion_parcial.sql. La copia TEST-STANLY-01 quedó
+DISPONIBLE con una devolución; TEST-STANLY-02 siguió RENTADA sin
+devolución. Ambos detalles originales se conservaron. Pendiente:
+probar una devolución con daño y revisar cómo impedir operaciones
+directas que evadan el procedimiento.

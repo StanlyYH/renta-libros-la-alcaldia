@@ -61,7 +61,11 @@ Registra cuándo regresó cada ejemplar de una renta.
 
 Cada detalle puede tener cero o una devolución. Una renta está
 devuelta parcialmente cuando algunos de sus detalles tienen
-devolución y otros siguen pendientes.
+devolución y otros siguen pendientes. La operación
+`sp_devoluciones_registrar` guarda la devolución y cambia la copia a
+DISPONIBLE o DANADA si se registra un tipo de daño; ambos cambios
+se confirman en la misma transacción. El regreso anticipado no
+repone el cupo mensual ya consumido.
 
 ### tipos_dano
 

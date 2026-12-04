@@ -60,5 +60,7 @@ membresía vencida (SQLSTATE 45000); el conteo final fue 0 rentas y
 0 detalles. El 3 de diciembre se registró correctamente una renta
 con dos copias del libro de prueba: subtotal L 150.00, ambas RENTADA.
 El rechazo por cupo mensual agotado devolvió SQLSTATE 45000; la
-consulta posterior conservó 1 renta y 2 detalles. Queda por coordinar
-la devolución y sus triggers de inventario.
+consulta posterior conservó 1 renta y 2 detalles. El 4 de diciembre
+se instaló y probó sp_devoluciones_registrar con una devolución parcial:
+la primera copia quedó DISPONIBLE y la segunda siguió RENTADA. Falta
+probar daños e impedir escrituras directas que evadan el procedimiento.
