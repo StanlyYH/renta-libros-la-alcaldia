@@ -51,3 +51,11 @@ de consumo mensual; la captura de la VM confirma 2 y 5 disponibles
 con cero ejemplares usados. Se preparó una prueba aislada para los
 reinicios mensuales del 31 de enero. Su ejecución en MariaDB confirmó
 0, 1, 0 y 2 disponibles al cruzar febrero y marzo.
+
+Se preparó sp_rentas_registrar para recibir varios ejemplares en JSON,
+validar membresía, cupo, estado y precio, y registrar la renta en una
+transacción. La captura del 3 de diciembre confirma su instalación en MariaDB.
+El 3 de diciembre se confirmaron los rechazos de lista vacía y
+membresía vencida (SQLSTATE 45000); el conteo final fue 0 rentas y
+0 detalles. Falta una prueba positiva con datos de catálogo y coordinar
+la devolución y sus triggers de inventario.

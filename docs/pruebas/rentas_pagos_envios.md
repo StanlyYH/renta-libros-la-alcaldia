@@ -142,3 +142,21 @@ La captura de DBeaver del 3 de diciembre muestra los cuatro resultados
 esperados: 0, 1, 0 y 2 ejemplares disponibles, con límites mensuales
 [31/01, 28/02), [28/02, 31/03) y [31/03, 30/04). La fila
 inactiva no se sumó al cupo.
+
+## Procedimiento de registro (preparado)
+
+sp_rentas_registrar(membresia_id, usuario_id, fecha_limite, lista_json)
+valida la vigencia local, cuentas activas, copias únicas y disponibles,
+cupo del aniversario mensual y precio activo vigente. Bloquea la
+membresía y cada copia para registrar cabecera, detalles y cambio a RENTADA
+en la misma transacción. El manejador de errores deshace los cambios.
+La captura de DBeaver del 3 de diciembre de 2026 muestra una fila de
+information_schema.ROUTINES para sp_rentas_registrar; MariaDB 11.4.14
+aceptó su definición. La prueba de una renta válida requiere los datos
+de Catálogo. La automatización de devoluciones debe coordinarse con Darlan.
+El 3 de diciembre se ejecutaron por separado las dos llamadas de
+sql/07_pruebas/03_procedimiento_negativos.sql. La lista vacía devolvió
+SQLSTATE 45000 (lista de copias vacía o repetida); la membresía vencida
+devolvió SQLSTATE 45000 (membresía no vigente o cuenta inactiva).
+El conteo posterior fue 0 rentas y 0 detalles. Queda pendiente probar
+una renta válida con datos de Catálogo y su devolución.
