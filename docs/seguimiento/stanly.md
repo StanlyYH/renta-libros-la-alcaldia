@@ -10,12 +10,26 @@ El equipo creó las 24 tablas de Catálogo y Clientes en la VM Ubuntu con
 MariaDB 11.4.14. Darlan verificó su conexión desde Windows a través del
 reenvío NAT de VirtualBox.
 
-Paso actual. Aplicar las 12 tablas de Stanly y comprobar que la base contiene
-36 tablas. Después se aplican los archivos de relaciones de los tres bloques.
+Las capturas del 3 de diciembre de 2026 confirman 36 tablas y 42 claves
+foráneas en la VM, con la estructura de los tres bloques aplicada.
 
-La ejecución del bloque de Stanly y de sus relaciones permanece pendiente de
-verificación. Datos de prueba, consultas, vistas, triggers y procedimiento de
-registro de renta siguen en preparación.
+Se cargaron los datos de Clientes del commit 30c563d y se comprobaron sus
+conteos principales.
+
+La captura de DBeaver confirma la carga de 3 tipos de daño, 3 empresas
+de envío y 3 cuotas mensuales de suscripción.
+
+Se instalaron el procedimiento de cambio de rol y el trigger de auditoría
+de Derick. El usuario confirmó los controles de cambio y auditoría. La
+captura final confirma la reversión del rol y de la auditoría con ROLLBACK.
+
+La vista vw_rentas_tarifas_vigentes quedó instalada en la VM. La captura
+de DBeaver del 3 de diciembre confirma 300, 600 y 1000 lempiras por mes,
+los cupos 2/5/10 y el envío incluido según cada plan. Los datos de
+Catálogo siguen pendientes en la rama darlan al momento de la revisión.
+
+Los triggers de disponibilidad, el procedimiento de registro de renta
+y los datos de operaciones siguen en preparación.
 
 Decisiones pendientes. Cómputo del cupo de membresía, tratamiento de
 solapamientos, plazos, multas, envíos adicionales, conservación de direcciones

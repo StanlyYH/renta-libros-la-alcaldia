@@ -4,10 +4,8 @@
 
 Se comprobaron los nombres, tipos, claves, índices y referencias de las 12 tablas
 contra el DDL publicado de Catálogo y el commit 30c563d de Clientes.
-La ejecución de este bloque en MariaDB 11.4.14 está pendiente.
-
-En la VM se observaron 24 tablas de los otros dos bloques en las capturas
-compartidas por el equipo. El alta de este bloque debe llevar el total a 36.
+Las capturas de la VM MariaDB 11.4.14 del 3 de diciembre de 2026
+muestran 36 tablas y 42 claves foráneas tras ejecutar los tres bloques.
 
 ## Comprobaciones de estructura
 
@@ -20,7 +18,7 @@ aplicación de relaciones.
 | Tablas del bloque | 12 | Pendiente | Por ejecutar |
 | Motor y colación | Los tres controles devuelven 1 | Pendiente | Por ejecutar |
 | Claves foráneas del bloque | 19 y cantidad_correcta igual a 1 | Pendiente | Por ejecutar |
-| Total de la base tras integrar estructuras | 36 tablas y 42 FK entre los tres bloques | Pendiente | Por ejecutar |
+| Total de la base tras integrar estructuras | 36 tablas y 42 FK entre los tres bloques | 36 tablas y 42 FK en las capturas de DBeaver | Comprobado |
 
 ## Pruebas de datos y operaciones
 
@@ -48,3 +46,40 @@ operaciones del bloque. Cada error esperado se prueba por separado.
 | Cambiar el precio del libro | Las rentas anteriores conservan precio_aplicado | Pendiente de datos y operación |
 | Devolver parte de una renta | Las copias devueltas y las pendientes se identifican por detalle | Pendiente de datos y operación |
 | Calcular el saldo con varios detalles, multas, envíos y pagos | Cada componente se suma por separado para la misma renta | Pendiente de consulta |
+
+## Primera carga de datos
+
+Las capturas del equipo muestran 3 clientes, 3 planes, 2 membresías,
+1 usuario y 2 métodos de pago del archivo de Derick.
+
+Se prepararon 3 tipos de daño, 3 empresas y 3 tarifas mensuales en
+`sql/03_datos/03_rentas_pagos_envios.sql`. Los IDs de planes son
+los publicados por Derick. Se eligió 2025-12-01 como vigencia inicial
+de ejemplo, coincidiendo con el inicio más antiguo de sus membresías
+de prueba. La captura de DBeaver confirma 3 registros en tipos_dano,
+3 en empresas_envio y 3 en tarifas.
+
+Las zonas de cobertura y las operaciones con rentas se completarán
+con los datos de prueba coordinados entre los bloques.
+
+## Auditoría del bloque de Clientes
+
+En la VM se instalaron el trigger y el procedimiento del commit 30c563d.
+El usuario confirmó rol_actualizado y auditoria_creada con valor 1.
+La captura final muestra rol_restaurado y auditoria_revertida con
+valor 1 después de ROLLBACK.
+
+## Vista de cuotas mensuales vigentes
+
+`vw_rentas_tarifas_vigentes` selecciona por plan la tarifa activa
+con el inicio de vigencia más reciente hasta la fecha local de Honduras.
+La fecha local se obtiene de UTC restando seis horas, como se acordó
+para los instantes operativos del proyecto.
+
+La clave única de tarifas sobre (tipo_membresia_id, vigente_desde)
+soporta la búsqueda por plan y fecha y evita dos filas con la misma
+fecha de inicio para un plan.
+
+| Caso | Resultado esperado | Resultado real | Estado |
+|---|---|---|---|
+| Consultar cuotas con la primera carga | BookBásica 300.00, BookPlus 600.00 y BookPremium 1000.00 | La captura de DBeaver del 3 de diciembre muestra los tres importes, cupos 2/5/10 y envío 0/0, 1/0, 1/1 | Comprobado |
