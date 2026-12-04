@@ -116,3 +116,44 @@ SELECT
     END AS resultado
 FROM evaluacion
 ORDER BY caso_id;
+
+-- Uso del cupo por membresia para las fechas historicas de prueba.
+-- El inicio mensual se calcula siempre desde fecha_inicio, incluso
+-- cuando un mes no tiene el mismo dia (por ejemplo, 31 de enero).
+WITH casos AS (
+    SELECT 1 AS membresia_id, DATE('2026-01-15') AS fecha_local
+    UNION ALL SELECT 2, DATE('2025-12-15')
+), meses AS (
+    SELECT m.membresia_id, m.tipo_membresia_id,
+           m.fecha_inicio, m.fecha_fin, c.fecha_local,
+           (YEAR(c.fecha_local) - YEAR(m.fecha_inicio)) * 12
+             + MONTH(c.fecha_local) - MONTH(m.fecha_inicio) AS indice
+    FROM casos AS c
+    JOIN membresias AS m ON m.membresia_id = c.membresia_id
+    WHERE m.fecha_inicio <= c.fecha_local AND c.fecha_local < m.fecha_fin
+), periodos AS (
+    SELECT meses.*,
+           indice - CASE WHEN DATE_ADD(fecha_inicio, INTERVAL indice MONTH)
+                               > fecha_local THEN 1 ELSE 0 END AS numero_periodo
+    FROM meses
+), limites AS (
+    SELECT p.membresia_id, p.tipo_membresia_id, p.fecha_local,
+           DATE_ADD(p.fecha_inicio, INTERVAL p.numero_periodo MONTH) AS periodo_inicio,
+           LEAST(p.fecha_fin,
+                 DATE_ADD(p.fecha_inicio, INTERVAL (p.numero_periodo + 1) MONTH)) AS periodo_fin
+    FROM periodos AS p
+)
+SELECT l.membresia_id, tm.codigo AS plan, l.periodo_inicio,
+       l.periodo_fin, tm.libros_fisicos_mes AS cupo,
+       COUNT(d.detalle_renta_id) AS ejemplares_rentados,
+       GREATEST(0, tm.libros_fisicos_mes - COUNT(d.detalle_renta_id)) AS disponibles
+FROM limites AS l
+JOIN tipos_membresia AS tm ON tm.tipo_membresia_id = l.tipo_membresia_id
+LEFT JOIN rentas AS rr
+    ON rr.membresia_id = l.membresia_id AND rr.activo = 1
+   AND DATE(rr.fecha_renta - INTERVAL 6 HOUR) >= l.periodo_inicio
+   AND DATE(rr.fecha_renta - INTERVAL 6 HOUR) < l.periodo_fin
+LEFT JOIN detalle_renta AS d ON d.renta_id = rr.renta_id
+GROUP BY l.membresia_id, tm.codigo, l.periodo_inicio,
+         l.periodo_fin, tm.libros_fisicos_mes
+ORDER BY l.membresia_id;

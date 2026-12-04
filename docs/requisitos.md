@@ -13,7 +13,7 @@ Propuesto, pendiente de aprobación docente: fase 1 de 36 tablas y fase 2 con 12
 | Membresía obligatoria para rentar | Cada renta guarda `membresia_id` y obtiene el cliente y el plan de la membresía vigente utilizada | Confirmado |
 | Compra de libros | Disponible para cualquier cliente, tenga o no una membresía vigente | Confirmado |
 | Planes de membresía | `book_basica`, `book_plus` y `book_premium` | Confirmado |
-| Cupos de membresía | Acordar cómputo y período de aplicación | Pendiente |
+| Cupos de membresía | Contar ejemplares físicos por aniversario mensual desde fecha_inicio de la membresía | Confirmado |
 | Usuarios y clientes: relación o entidades separadas | Definir | Pendiente |
 | Devolución por copia y devolución parcial | Diseñar | Pendiente |
 | Reservas de título/copia y vencimiento | Definir | Pendiente |

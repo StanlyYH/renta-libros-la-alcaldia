@@ -120,3 +120,25 @@ de fin y la fecha actual de Honduras. El caso de solapamiento permanece
 comprobado solo en SQLite en memoria. Es un diagnóstico
 de elegibilidad: la comprobación atómica con el registro de la renta
 sigue pendiente de implementar.
+
+## Cupo mensual por ejemplar
+
+El acuerdo del equipo cuenta cada detalle_renta de rentas activas por
+membresia_id. Los períodos mensuales se anclan en fecha_inicio; el último
+día de vigencia es fecha_fin excluida. La consulta de diagnósticos en
+sql/04_consultas/03_rentas_pagos_envios.sql comprueba el cupo en los dos
+períodos históricos de los datos de Derick. Antes de cargar rentas, el
+resultado esperado es 0 ejemplares y 2/5 disponibles. La captura del
+3 de diciembre en MariaDB 11.4.14 confirma ambas filas, los períodos
+[2026-01-01, 2026-02-01) y [2025-12-01, 2026-01-01),
+y 0 ejemplares rentados. La validación transaccional de altas nuevas
+sigue pendiente.
+
+sql/07_pruebas/03_cupo_mensual_aislado.sql evalúa una membresía
+ficticia desde el 31 de enero. Comprueba el reinicio en febrero y marzo,
+y excluye una renta inactiva; no escribe en tablas. Esperado para
+27/02, 28/02, 30/03, 31/03: 0, 1, 0, 2 disponibles.
+La captura de DBeaver del 3 de diciembre muestra los cuatro resultados
+esperados: 0, 1, 0 y 2 ejemplares disponibles, con límites mensuales
+[31/01, 28/02), [28/02, 31/03) y [31/03, 30/04). La fila
+inactiva no se sumó al cupo.

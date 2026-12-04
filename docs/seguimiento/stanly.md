@@ -44,3 +44,10 @@ integrados. Se volvió a revisar sql/03_datos/01_catalogo.sql en la rama darlan:
 el archivo continúa como marcador PENDIENTE. La consulta de elegibilidad
 se ejecutó en MariaDB con dos membresías aptas en sus fechas históricas
 y tres casos sin membresía vigente, incluido el día de fin exclusivo.
+
+El usuario confirmó contar cada ejemplar físico y reiniciar el cupo en
+cada aniversario mensual de la membresía. Se preparó el diagnóstico
+de consumo mensual; la captura de la VM confirma 2 y 5 disponibles
+con cero ejemplares usados. Se preparó una prueba aislada para los
+reinicios mensuales del 31 de enero. Su ejecución en MariaDB confirmó
+0, 1, 0 y 2 disponibles al cruzar febrero y marzo.

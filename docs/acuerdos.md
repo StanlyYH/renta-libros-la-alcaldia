@@ -97,12 +97,17 @@ El catálogo `tipos_membresia` contiene estos tres planes.
   igual para los tres planes. `detalle_renta.precio_aplicado` conserva
   el importe cobrado aunque el precio cambie después.
 
+El cupo mensual cuenta cada ejemplar físico de detalle_renta vinculado a
+una renta activa. Se reinicia al comenzar cada aniversario mensual de
+membresias.fecha_inicio. Las devoluciones anticipadas no reponen el cupo
+consumido. El período usa [inicio, fin), limitado por fecha_fin. Si el día
+de inicio no existe en algún mes, se usa el último día de ese mes, y el
+siguiente límite se recalcula desde el inicio original.
+
 ### Decisiones que se cierran antes de escribir las tablas
 
 - ¿El ingeniero aprueba 36 tablas o exige las 48? ¿Qué consultas, vistas o triggers pide exactamente? El PDF del grupo no reemplaza una rúbrica.
-- ¿El cupo mensual cuenta títulos o copias? ¿El período es mes
-  calendario o vigencia de la membresía? ¿Se permiten membresías
-  superpuestas?
+- ¿Se permiten membresías superpuestas?
 - ¿Una cuenta de usuario representa personal de la librería? No asumir que usuario y cliente son la misma entidad ni enlazarlos obligatoriamente.
 - Cardinalidad y fechas de devoluciones: permitir devolver distintas copias de una renta en momentos diferentes.
 - Definición de reservas: título o copia, vencimiento y momento en que bloquean disponibilidad.

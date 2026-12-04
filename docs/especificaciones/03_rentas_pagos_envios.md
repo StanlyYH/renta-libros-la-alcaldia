@@ -23,7 +23,9 @@ La FK `rentas.membresia_id` referencia `membresias.membresia_id`.
 De esa membresía se obtienen `cliente_id` y `tipo_membresia_id`.
 El plan identifica el cupo de renta y los tramos de envío incluidos.
 Una membresía puede quedar vinculada a varias rentas a lo largo de
-su vigencia.
+su vigencia. El cupo cuenta cada ejemplar físico de las rentas activas
+por período mensual anclado en fecha_inicio. La devolución no repone
+el cupo; fecha_fin excluye el último día de uso.
 
 ### detalle_renta
 
@@ -224,8 +226,8 @@ empresa se obtiene de la zona de cobertura.
 
 ### Pendientes de acordar
 
-- **Membresías:** acordar cómo se contabiliza el cupo del plan por
-  período.
+- **Membresías:** definir si se permiten membresías superpuestas y cómo
+  se gestionan las renovaciones.
 - **Plazos y devoluciones:** validar un plazo común por renta y definir
   qué estados se guardarán para las devoluciones parciales y completas.
 - **Reservas y multas:** definir cuándo vence una reserva, cómo se
