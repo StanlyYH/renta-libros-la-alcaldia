@@ -173,6 +173,19 @@ y 2 detalles: el intento rechazado no creó registros adicionales.
 El 4 de diciembre se instaló sp_devoluciones_registrar y se ejecutó
 sql/07_pruebas/03_devolucion_parcial.sql. La copia TEST-STANLY-01 quedó
 DISPONIBLE con una devolución; TEST-STANLY-02 siguió RENTADA sin
-devolución. Ambos detalles originales se conservaron. Pendiente:
-probar una devolución con daño y revisar cómo impedir operaciones
-directas que evadan el procedimiento.
+devolución. Ambos detalles originales se conservaron.
+
+La captura de DBeaver aportada posteriormente confirma la devolución
+con daño de TEST-STANLY-02: sp_devoluciones_registrar devolvió
+devolucion_id = 2, copia_id = 2 y estado_final = DANADA. Una consulta
+posterior de las tablas reales mostró esa copia en DANADA, con
+devolucion_id = 2 y dano_reportado_id = 1. El primer intento devolvió
+SQLSTATE 45000 (Falta estado de devolucion) porque todavía no existía
+el estado DANADA en esa base; se cargó ese estado y se repitió la llamada.
+La captura no prueba todavía el rechazo de una segunda devolución.
+
+Pendiente: impedir operaciones directas que evadan los procedimientos,
+probar el rechazo de una segunda devolución y validar la integración
+con los datos de Catálogo ya publicados por Darlan. El script
+sql/07_pruebas/03_devolucion_con_dano_verificacion.sql permite comprobar
+de nuevo el estado final sin repetir la operación.
