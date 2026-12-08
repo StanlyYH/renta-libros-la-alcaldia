@@ -230,9 +230,6 @@ empresa se obtiene de la zona de cobertura.
 
 ### Pendientes de acordar
 
-- **Membresías:** la decisión está en docs/acuerdos.md. Falta impedir
-  vigencias superpuestas en altas y cambios directos, y probar que una
-  renovación anticipada conserva el historial de rentas anterior.
 - **Plazos y devoluciones:** validar un plazo común por renta y definir
   qué estados se guardarán para las devoluciones parciales y completas.
 - **Reservas y multas:** definir cuándo vence una reserva, cómo se

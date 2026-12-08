@@ -182,10 +182,22 @@ posterior de las tablas reales mostró esa copia en DANADA, con
 devolucion_id = 2 y dano_reportado_id = 1. El primer intento devolvió
 SQLSTATE 45000 (Falta estado de devolucion) porque todavía no existía
 el estado DANADA en esa base; se cargó ese estado y se repitió la llamada.
-La captura no prueba todavía el rechazo de una segunda devolución.
-
-Pendiente: impedir operaciones directas que evadan los procedimientos,
-probar el rechazo de una segunda devolución y validar la integración
-con los datos de Catálogo ya publicados por Darlan. El script
+El script
 sql/07_pruebas/03_devolucion_con_dano_verificacion.sql permite comprobar
 de nuevo el estado final sin repetir la operación.
+
+### Ejecución con la cuenta operativa
+
+En la VM del equipo, `CURRENT_USER()` confirmó la cuenta
+`alcaldia_operador@10.0.2.2`. Una segunda devolución del detalle 2 falló
+con `45000` y el mensaje `Ejemplar ya devuelto`. Un `UPDATE` directo sobre
+`copias_libro` con `WHERE 1 = 0` se rechazó con el error `1142`.
+
+La misma cuenta registró la renta 2 para `TEST-OPERADOR-01` con un ejemplar
+y luego ejecutó la devolución 3 sin daño. El detalle 3 siguió asociado a
+la renta 2 y una consulta desde la conexión de desarrollo confirmó que
+la copia 3 volvió a `DISPONIBLE`. Los dos procedimientos usaban
+`SQL SECURITY DEFINER` con `la_alcaldia_rutinas@localhost`.
+
+Falta verificar el conjunto de scripts en una base vacía y validar los datos
+publicados de Catálogo junto con las operaciones de Rentas.

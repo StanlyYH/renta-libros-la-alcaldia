@@ -109,8 +109,10 @@ vigencia; las rentas anteriores conservan la referencia a la membresía
 original. Un cliente no puede tener vigencias superpuestas, incluso si
 son planes distintos. Se puede registrar una renovación anticipada, pero
 su fecha_inicio debe ser posterior a la fecha_fin de la membresía
-anterior. Esta regla aún requiere una validación de alta y actualización
-que también cubra escrituras directas.
+anterior. La clave `uq_membresias_cliente_vigencia` bloquea los solapamientos
+en la tabla. `sp_membresias_renovar` exige además que la fecha de inicio sea
+estrictamente posterior. Las cuentas autorizadas para renovar deben usar
+ese procedimiento para aplicar esta condición adicional.
 
 ### Decisiones que se cierran antes de escribir las tablas
 

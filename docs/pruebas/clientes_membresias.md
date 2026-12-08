@@ -51,4 +51,17 @@ Se ejecutó en MariaDB 11.4.10 para Windows con una base desechable. Antes de ap
 
 ## Integración pendiente
 
+En la VM del equipo, la auditoría inicial no devolvió períodos que se
+cruzaran. Con `uq_membresias_cliente_vigencia` instalada, un alta directa con
+las mismas fechas y otro plan falló con `1062`. Una prueba de alta con
+inicio posterior dejó la renta 2 vinculada a la membresía 4 original.
+Se revirtió la fila temporal después de la consulta.
+
+`sp_membresias_renovar` rechazó el inicio `2027-01-07` para el cliente 5
+con `45000`, porque coincide con el fin anterior. Para el inicio
+`2027-01-08` devolvió la membresía nueva 6 y la anterior 4. Se ejecutó
+`ROLLBACK` al terminar la prueba. La cuenta operativa de Rentas tiene
+permiso para las rutinas de renta y devolución. La renovación se probó con
+la cuenta de desarrollo.
+
 La integración con Catálogo y Rentas depende del DDL de esos bloques. Las pruebas de vigencia y titularidad verifican los datos que consumen Rentas y Envíos. Las verificaciones de alta de renta, dirección y cobertura sobre sus tablas se ejecutan cuando estén implementadas.
