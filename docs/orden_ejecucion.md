@@ -34,4 +34,7 @@ Los datos se cargan antes de instalar triggers y deben tener un estado final coh
 
 Pruebas negativas: ejecutarlas de forma individual y registrar el error esperado; no mezclarlas en la instalación. ROLLBACK sirve para DML transaccional, no para CREATE/ALTER. No usar DROP ni desactivar FK para esconder un fallo.
 
-Stanly prepara y valida el instalador único al terminar la integración. No existe todavía un instalador completo.
+El 7 de diciembre de 2026 se ejecutó esta secuencia en la base vacía
+`renta_libros_la_alcaldia_prueba`, con una cuenta definidora propia de esa
+base. Los resultados de la instalación y de la prueba funcional están
+en [Pruebas de Rentas](pruebas/rentas_pagos_envios.md).

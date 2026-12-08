@@ -199,5 +199,21 @@ la renta 2 y una consulta desde la conexión de desarrollo confirmó que
 la copia 3 volvió a `DISPONIBLE`. Los dos procedimientos usaban
 `SQL SECURITY DEFINER` con `la_alcaldia_rutinas@localhost`.
 
-Falta verificar el conjunto de scripts en una base vacía y validar los datos
-publicados de Catálogo junto con las operaciones de Rentas.
+### Instalación y prueba con el Catálogo integrado
+
+El 7 de diciembre de 2026, la salida de MariaDB en la VM confirmó la
+instalación de los tres bloques desde `f83f1b4` en la base vacía
+`renta_libros_la_alcaldia_prueba`. Se obtuvieron 36 tablas base, 42 claves
+foráneas, 30 libros, 60 copias y 30 precios de Catálogo. Se verificaron la
+clave temporal de membresías y las dos rutinas con el definidor de prueba.
+
+La prueba registró la renta 1 con un ejemplar del catálogo de Darlan,
+`INV-0001`. Una consulta mostró el estado `RENTADA` y el precio aplicado
+de la renta fue L 67.88. La devolución 1 dejó la copia en `DANADA`. La
+consulta final confirmó ese estado y el daño reportado 1.
+
+Esta prueba se ejecutó desde la consola administrativa de MariaDB, con
+las rutinas instaladas bajo la cuenta definidora de prueba. El rechazo
+de escritura directa de la cuenta operativa se verificó en la ejecución
+descrita en la sección anterior. La carga a la base poblada requiere
+adaptar las referencias del catálogo a los IDs de esa instancia.
