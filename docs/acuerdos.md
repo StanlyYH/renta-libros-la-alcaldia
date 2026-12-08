@@ -104,10 +104,17 @@ consumido. El período usa [inicio, fin), limitado por fecha_fin. Si el día
 de inicio no existe en algún mes, se usa el último día de ese mes, y el
 siguiente límite se recalcula desde el inicio original.
 
+Cada renovación crea una fila nueva en membresias con su propio ID y
+vigencia; las rentas anteriores conservan la referencia a la membresía
+original. Un cliente no puede tener vigencias superpuestas, incluso si
+son planes distintos. Se puede registrar una renovación anticipada, pero
+su fecha_inicio debe ser posterior a la fecha_fin de la membresía
+anterior. Esta regla aún requiere una validación de alta y actualización
+que también cubra escrituras directas.
+
 ### Decisiones que se cierran antes de escribir las tablas
 
 - ¿El ingeniero aprueba 36 tablas o exige las 48? ¿Qué consultas, vistas o triggers pide exactamente? El PDF del grupo no reemplaza una rúbrica.
-- ¿Se permiten membresías superpuestas?
 - ¿Una cuenta de usuario representa personal de la librería? No asumir que usuario y cliente son la misma entidad ni enlazarlos obligatoriamente.
 - Cardinalidad y fechas de devoluciones: permitir devolver distintas copias de una renta en momentos diferentes.
 - Definición de reservas: título o copia, vencimiento y momento en que bloquean disponibilidad.
