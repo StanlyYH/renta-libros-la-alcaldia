@@ -20,7 +20,8 @@ Ejecutar cada archivo con el cliente SQL acordado; el futuro instalador basado e
 11. sql/05_vistas/01_catalogo.sql, luego 02_clientes_membresias.sql y 03_rentas_pagos_envios.sql.
 12. sql/06_triggers/01_catalogo.sql, luego 02_clientes_membresias.sql y 03_rentas_pagos_envios.sql.
 13. sql/09_procedimientos/02_clientes_membresias.sql (requiere el trigger de auditoría del bloque 02),
-    sql/09_procedimientos/03_rentas_pagos_envios.sql y sql/09_procedimientos/03_devoluciones.sql.
+    sql/09_procedimientos/03_rentas_pagos_envios.sql, sql/09_procedimientos/03_devoluciones.sql
+    y sql/09_procedimientos/03_consulta_y_baja.sql.
 14. sql/08_cambios/001_seguridad_rentas_devoluciones.sql y
     sql/08_cambios/002_membresias_sin_solapamiento.sql.
 15. sql/09_procedimientos/02_membresias_renovar.sql.

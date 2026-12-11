@@ -217,3 +217,44 @@ las rutinas instaladas bajo la cuenta definidora de prueba. El rechazo
 de escritura directa de la cuenta operativa se verificó en la ejecución
 descrita en la sección anterior. La carga a la base poblada requiere
 adaptar las referencias del catálogo a los IDs de esa instancia.
+
+### Procedimientos de consulta y baja
+
+`sql/09_procedimientos/03_consulta_y_baja.sql` añade dos procedimientos
+con `SQL SECURITY INVOKER`. La consulta usa el código único del ejemplar.
+La baja utiliza la PK del tipo de daño y la FK
+`fk_danos_reportados_tipo_dano_id` protege los registros históricos.
+
+La instalación y estos casos se verificaron en una instancia aislada de
+MariaDB 11.4.14 con las 36 tablas y 42 FK del proyecto. Tras registrar una
+renta y su devolución con daño, `sp_rentas_consultar_ejemplar('INV-0001')`
+devolvió `DANADA`. Un código inexistente devolvió cero filas. Un código
+en blanco y una baja con ID cero se rechazaron con SQLSTATE `45000`.
+La baja de un tipo de prueba sin referencias devolvió una fila eliminada y,
+al repetirla, cero. La baja del tipo usado en la devolución fue rechazada
+con el error `1451` y el daño reportado siguió asociado al tipo original.
+
+El 7 de diciembre de 2026, la prueba en la VM `la-alcaldia-servidor`
+confirmó la instalación en `renta_libros_la_alcaldia_prueba`. Los scripts
+`INSTALAR.SQL` y `PRUEBA.SQL` se ejecutaron desde la ISO montada en
+`/mnt/alcaldia-crud`. La consulta devolvió `INV-0001` con estado `DANADA`.
+La baja del tipo de daño de prueba devolvió `filas_antes = 1`,
+`filas_eliminadas = 1` y `filas_despues = 0`.
+
+Para repetir la demostración en la VM, adaptar el `USE` del archivo de
+instalación a `renta_libros_la_alcaldia_prueba`. La prueba de baja se
+ejecuta con la cuenta administrativa en una misma sesión y termina con
+`ROLLBACK` para cerrar la transacción de prueba.
+
+```sql
+USE renta_libros_la_alcaldia_prueba;
+CALL sp_rentas_consultar_ejemplar('INV-0001');
+
+START TRANSACTION;
+INSERT INTO tipos_dano (nombre) VALUES (CONCAT('PRUEBA CRUD ', UUID()));
+SET @tipo_prueba = LAST_INSERT_ID();
+SELECT tipo_dano_id, nombre FROM tipos_dano WHERE tipo_dano_id = @tipo_prueba;
+CALL sp_rentas_eliminar_tipo_dano(@tipo_prueba);
+SELECT tipo_dano_id, nombre FROM tipos_dano WHERE tipo_dano_id = @tipo_prueba;
+ROLLBACK;
+```
